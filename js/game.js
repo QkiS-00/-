@@ -51,7 +51,7 @@ function generateCard() {
     specialSkill: pick(d.specialSkill),
     ability:      Math.random() < 0.2 ? pick(ABILITIES) : null,
     abilityUsed:  false,
-    neighborAbility:     Math.random() < 0.08,
+    neighborAbility:     false,
     neighborAbilityUsed: false
   };
 }
@@ -80,8 +80,14 @@ function dealCards(room) {
   room.food  = pick(fo) + ' — ' + formatMonths(foodMonths);
   room.water = pick(wo) + ' — ' + formatMonths(waterMonths);
 
-room.neighborBunker   = Math.random() < 0.08 ? buildNeighborBunker(currentLang) : null;
+  room.neighborBunker   = Math.random() < 0.08 ? buildNeighborBunker(currentLang) : null;
   room.neighborRevealed = false;
+
+  // Якщо сусідній бункер випав, здібність розкрити його отримує рівно один гравець
+  if (room.neighborBunker) {
+    const lucky = pick(room.players);
+    lucky.card.neighborAbility = true;
+  }
 
   return room;
 }
