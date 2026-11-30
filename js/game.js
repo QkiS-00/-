@@ -80,7 +80,7 @@ function dealCards(room) {
   room.food  = pick(fo) + ' — ' + formatMonths(foodMonths);
   room.water = pick(wo) + ' — ' + formatMonths(waterMonths);
 
-  room.neighborBunker   = Math.random() < 0.08 ? pick(NEIGHBOR_BUNKERS) : null;
+room.neighborBunker   = Math.random() < 0.08 ? buildNeighborBunker(currentLang) : null;
   room.neighborRevealed = false;
 
   return room;
