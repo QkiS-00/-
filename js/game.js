@@ -120,13 +120,26 @@ async function kickPlayer(targetId) {
   const target = room.players.find(p => p.id === targetId);
   if (!target) return;
   if (!confirm(t('kickBtn') + ': ' + target.name + '?')) return;
+
   room.players = room.players.filter(p => p.id !== targetId);
+  if (room.votes) {
+    delete room.votes[targetId];
+    Object.keys(room.votes).forEach(v => { if (room.votes[v] === targetId) delete room.votes[v]; });
+  }
+  if (room.tieIds) room.tieIds = room.tieIds.filter(id => id !== targetId);
   room.log = room.log || [];
   room.log.push('[Кік] ' + target.name);
+
+  if (room.status !== 'lobby' && room.players.filter(p => p.alive).length <= room.capacity) {
+    room.status = 'ended';
+    await saveRoom(room);
+    renderRoom(room);
+    generateFinale(room);
+    return;
+  }
   await saveRoom(room);
   renderRoom(room);
 }
-window.kickPlayer = kickPlayer;
 
 async function transferHost(targetId) {
   const room = await fetchRoom();

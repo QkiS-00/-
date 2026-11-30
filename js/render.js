@@ -360,7 +360,13 @@ function renderGame(room) {
       const pct = Math.round((voteCount / totalVoters) * 100);
       html += '<div style="height:3px;background:var(--border);border-radius:2px;margin-bottom:10px;"><div style="height:3px;width:' + pct + '%;background:' + (isLeading ? 'var(--blood)' : 'var(--rust)') + ';border-radius:2px;transition:width 0.3s;"></div></div>';
     }
-
+    // Кнопки хоста: кік і передача лідерства (під час гри)
+    if (room.hostId === myId && !isMe) {
+      html += '<div style="display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);">' +
+        '<button onclick="kickPlayer(\'' + p.id + '\')" style="flex:1;padding:6px;font-size:11px;background:var(--blood);border-color:var(--blood);">' + t('kickBtn') + '</button>' +
+        '<button onclick="transferHost(\'' + p.id + '\')" style="flex:1;padding:6px;font-size:11px;background:transparent;border-color:var(--rust);color:var(--rust-light);">' + t('transferHost') + '</button>' +
+      '</div>';
+    }
     if (!isMe) {
       if (!revealed.length) {
         html += '<div style="color:var(--text-dim);font-size:12px;font-style:italic;">' + (currentLang === 'uk' ? 'Ще нічого не розкрив' : 'Ещё ничего не раскрыл') + '</div>';
@@ -596,7 +602,15 @@ function applyStaticLang() {
 // ГОЛОВНА ФУНКЦІЯ РЕНДЕРУ
 // =============================================
 function renderRoom(room) {
-  if (!room) {
+  if (!room)  if (myName && !room.players.find(p => p.id === myId)) {
+    localStorage.removeItem('bunker_roomCode');
+    localStorage.removeItem('bunker_myName');
+    roomCode = ''; myName = '';
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    alert(currentLang === 'uk' ? 'Вас видалили з кімнати' : 'Вас удалили из комнаты');
+    showScreen('landingScreen');
+    return;
+  } {
     fetchRoom().then(r => { if (r) renderRoom(r); });
     return;
   }
