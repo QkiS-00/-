@@ -3,11 +3,14 @@ document.getElementById('createBtn').addEventListener('click', async () => {
   if (!name) { alert(t('yourName')); return; }
   try {
     const room = await createRoom(name);
+    console.log('room created', room);
     renderRoom(room);
+    console.log('after renderRoom, lobby display =', document.getElementById('lobbyScreen').style.display);
   } catch (e) {
     alert((currentLang === 'uk' ? 'Помилка: ' : 'Ошибка: ') + e.message);
   }
 });
+
 
 document.getElementById('joinBtn').addEventListener('click', async () => {
   const name = document.getElementById('joinName').value.trim();
